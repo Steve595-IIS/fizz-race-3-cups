@@ -1,0 +1,175 @@
+import { useState } from 'react';
+import { ClipboardCheck, ClipboardCopy, FlaskConical, RotateCcw } from 'lucide-react';
+import { ROUNDS, buildLabReportText } from '../game/rules.ts';
+import type { ReportEntry, TeamScoreState } from '../game/rules.ts';
+import { sfx } from '../utils/sound.ts';
+
+interface LabReportProps {
+  teams: TeamScoreState[];
+  report: ReportEntry[];
+  isMultiplayer: boolean;
+  isHost: boolean;
+  onOpenExtended: () => void;
+  onPlayAgain: () => void;
+  onLeaveToHome?: () => void;
+}
+
+export function LabReport({
+  teams,
+  report,
+  isMultiplayer,
+  isHost,
+  onOpenExtended,
+  onPlayAgain,
+  onLeaveToHome,
+}: LabReportProps) {
+  const [copyStatus, setCopyStatus] = useState('');
+
+  const ranked = [...teams].sort((a, b) => b.score - a.score);
+  const top = ranked[0];
+  const isTie = ranked.length > 1 && ranked[1].score === top.score;
+  const medals = ['🥇', '🥈', '🥉', '🎖️'];
+
+  const handleCopy = () => {
+    sfx.click();
+    const txt = buildLabReportText(report);
+    if (!navigator.clipboard) {
+      setCopyStatus('Copy is not supported in this browser. You can screenshot the report instead.');
+      return;
+    }
+    navigator.clipboard
+      .writeText(txt)
+      .then(() => setCopyStatus('Copied report to clipboard!'))
+      .catch(() => setCopyStatus('Copy was blocked here. You can screenshot the report instead.'));
+  };
+
+  return (
+    <section
+      aria-label="Race results and lab report"
+      className="rounded-3xl border-2 border-[var(--border-line)] bg-[var(--surface-card)] p-5 sm:p-6 shadow-sm"
+    >
+      <div className="text-center">
+        <h2 className="font-display text-3xl font-bold text-[var(--ink-primary)]">
+          🏆 Race complete!
+        </h2>
+
+        {teams.length > 1 ? (
+          <>
+            <p className="mt-2 text-lg font-semibold text-[var(--ink-primary)]">
+              {top.emoji} {top.name} wins with <span className="tabular-nums">{top.score}</span> points!
+              {isTie ? ' (It’s a tie!)' : ''}
+            </p>
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+              {ranked.map((team, idx) => (
+                <div
+                  key={team.name + idx}
+                  className="flex items-center justify-between rounded-2xl border border-[var(--border-line)] bg-[var(--surface-subtle)] px-4 py-2.5"
+                >
+                  <span className="font-semibold text-[var(--ink-primary)]">
+                    {medals[idx] ?? '🏅'} {team.emoji} {team.name}
+                  </span>
+                  <span className="font-mono-code font-bold tabular-nums text-[var(--ink-primary)]">
+                    {team.score} pts
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-lg text-[var(--ink-primary)]">
+            You scored <strong className="tabular-nums">{top.score}</strong> points ({top.correctCount} of{' '}
+            {ROUNDS.length} correct)
+            <br />
+            <span className="font-display font-semibold text-[var(--accent-mint)]">
+              {top.correctCount >= 5
+                ? 'Master Chemist 🧙'
+                : top.correctCount >= 3
+                  ? 'Fizz Scientist 🔬'
+                  : 'Bubble Beginner 🫧'}
+            </span>
+          </p>
+        )}
+      </div>
+
+      <div className="mt-6">
+        <h3 className="font-display text-xl font-bold text-[var(--ink-primary)]">
+          📋 Our Lab Report
+        </h3>
+        <div className="mt-2 rounded-2xl bg-[var(--surface-subtle)] p-3.5 text-sm leading-relaxed text-[var(--ink-primary)]">
+          <strong>Question:</strong> How do the amounts of vinegar and baking soda change how fast the fizz forms?
+        </div>
+
+        <ol className="mt-3 space-y-2.5 pl-5 list-decimal text-sm leading-relaxed text-[var(--ink-primary)]">
+          {report.map((entry, idx) => (
+            <li key={idx}>
+              <strong>{entry.roundTitle}</strong>
+              <br />
+              Winner: Cup {entry.winnerLabel} ({entry.vinegar} 🍶 + {entry.bakingSoda} 🥣) at{' '}
+              <span className="tabular-nums font-semibold">{entry.bestRate}</span> bubbles/s,{' '}
+              <span className="tabular-nums">{entry.ratio}×</span> the slowest.
+              <br />
+              <em className="text-[var(--ink-muted)]">{entry.keyTakeaway}</em>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-3 rounded-2xl bg-[var(--surface-subtle)] p-3.5 text-sm leading-relaxed text-[var(--ink-primary)]">
+          <strong>Conclusion:</strong> The more vinegar or baking soda we use, the faster the rate. Doubling one ingredient doubles the rate, and doubling both makes it 4 times faster. Next, we can measure rates in a table and write the rate law!
+        </div>
+      </div>
+
+      <div className="mt-5 space-y-2.5">
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-5 py-3.5 text-base font-bold text-white hover:opacity-95 transition cursor-pointer"
+        >
+          {copyStatus ? <ClipboardCheck className="h-5 w-5" /> : <ClipboardCopy className="h-5 w-5" />}
+          Copy report text
+        </button>
+        {copyStatus && (
+          <p className="text-center text-xs font-medium text-[var(--ink-muted)]">{copyStatus}</p>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            sfx.click();
+            onOpenExtended();
+          }}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-pink)] px-5 py-3.5 text-base font-bold text-white hover:opacity-95 transition cursor-pointer"
+        >
+          <FlaskConical className="h-5 w-5" />
+          Extended: solve the rate law on the board
+        </button>
+
+        {(!isMultiplayer || isHost) && (
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              onPlayAgain();
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-mint)] px-5 py-3.5 text-base font-bold text-white hover:opacity-95 transition cursor-pointer"
+          >
+            <RotateCcw className="h-5 w-5" />
+            {isMultiplayer ? 'Back to room lobby (Rematch)' : 'Play again'}
+          </button>
+        )}
+
+        {isMultiplayer && onLeaveToHome && (
+          <button
+            type="button"
+            onClick={() => {
+              sfx.click();
+              onLeaveToHome();
+            }}
+            className="w-full rounded-2xl border-2 border-[var(--border-line)] bg-[var(--surface-card)] px-5 py-3 text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink-primary)] transition cursor-pointer"
+          >
+            Leave room & return to start
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

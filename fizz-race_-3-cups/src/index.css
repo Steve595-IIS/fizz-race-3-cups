@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f3f9fc;
+  --bg-canvas-accent: #fdf2f7;
+  --surface-card: #ffffff;
+  --surface-subtle: #fff6d9;
+  --surface-scene: #f6fbff;
+  --ink-primary: #2d1f3d;
+  --ink-muted: #645578;
+  --border-line: #e9d5e6;
+  --accent-pink: #e84b8a;
+  --accent-mint: #1ea884;
+  --accent-sun: #f5b727;
+  --accent-blue: #3b8eea;
+}
+
+.dark {
+  --bg-canvas: #111b33;
+  --bg-canvas-accent: #1d1530;
+  --surface-card: #1d2745;
+  --surface-subtle: #2b2347;
+  --surface-scene: #15223d;
+  --ink-primary: #f6efe9;
+  --ink-muted: #b6abcf;
+  --border-line: #344166;
+  --accent-pink: #ff6fa5;
+  --accent-mint: #2bbf9b;
+  --accent-sun: #ffc43d;
+  --accent-blue: #5aa9ff;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--ink-primary);
+  background: linear-gradient(160deg, var(--bg-canvas), var(--bg-canvas-accent)) fixed;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.font-display {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.font-mono-code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@keyframes fizz-bob {
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+
+.animate-fizz-bob {
+  display: inline-block;
+  animation: fizz-bob 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fizz-bob {
+    animation: none;
+  }
+}
