@@ -1,0 +1,6 @@
+{
+  "name": "Fizz Race: 3 Cups",
+  "description": "Interactive chemistry reaction-rate game with light/dark mode and cross-device team multiplayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
